@@ -26,11 +26,12 @@
 # fork needs a foreground TTY, so catchup runs in the pane, never in role 1.
 set -euo pipefail
 
-# Handoff targets: agents catchup can *seed* with `fork --into`. kimi, zcode,
-# and deepseek are omitted deliberately — none can be started interactive with
-# a seed prompt (zcode has no CLI at all), so catchup refuses `--into` for
-# them; reading them, and forking kimi or deepseek, still works.
-AGENTS=(codex claude agy cline copilot cursor opencode pi-agent)
+# Handoff targets: agents catchup can *seed* with `fork --into`. amp, deepseek,
+# grokbot, kimi, and zcode are omitted deliberately: catchup refuses `--into`
+# for all five, since none has a verified way to start interactive with a seed
+# prompt. Reading them, and handing them off to another agent, still works.
+# grok needs catchup 1.2+.
+AGENTS=(codex claude agy cline copilot cursor grok opencode pi-agent)
 
 HERDR="${HERDR_BIN_PATH:-herdr}"
 
@@ -85,11 +86,12 @@ read_placement() {
 
 # herdr's agent kind -> catchup's provider name. They agree everywhere except
 # pi, and herdr detects agents catchup cannot read; those return empty and the
-# caller falls back to selecting by directory.
+# caller falls back to selecting by directory. grok and amp need catchup 1.2+;
+# an older catchup exits with `unknown agent "grok"`, printed in the pane.
 catchup_provider() {
   case "${1:-}" in
     pi) printf 'pi-agent' ;;
-    claude|codex|agy|cline|copilot|cursor|kimi|opencode) printf '%s' "$1" ;;
+    claude|codex|agy|amp|cline|copilot|cursor|grok|kimi|opencode) printf '%s' "$1" ;;
     *) printf '' ;;
   esac
 }

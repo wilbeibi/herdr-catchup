@@ -2,6 +2,8 @@
 
 herdr-catchup is a [herdr](https://herdr.dev) plugin for cross-agent coding-session handoff: from the pane an agent is working in, read that session, fork it, or hand it to a different agent — Claude Code to Codex, Cursor to OpenCode — without re-explaining the job.
 
+Free and open source (MIT). No account, no hosted service: everything it reads is already on your disk.
+
 ```bash
 herdr plugin install wilbeibi/herdr-catchup
 ```
@@ -10,13 +12,15 @@ herdr plugin install wilbeibi/herdr-catchup
 
 An agent pane hits its limit. You press a key. A pane opens beside it running another agent that already knows the job.
 
-This plugin is [catchup](https://github.com/wilbeibi/catchup) wired into herdr. catchup reads the local session history for Codex, Claude Code, Antigravity, Cline, Copilot CLI, Cursor, DeepSeek (dsh), Kimi, OpenCode, Pi Agent, and ZCode, and picks the work back up in the same agent or a different one. herdr knows which pane you are looking at, which agent is in it, and which session that agent holds — and that last one is something catchup cannot work out alone.
+This plugin is [catchup](https://github.com/wilbeibi/catchup) wired into herdr. catchup reads the local session history for Claude Code, Codex, Amp, Antigravity, Cline, Copilot CLI, Cursor, DeepSeek (dsh), Grok Build, Grok Bot, Kimi, OpenCode, Pi Agent, and ZCode, and picks the work back up in the same agent or a different one. herdr knows which pane you are looking at, which agent is in it, and which session that agent holds — and that last one is something catchup cannot work out alone.
+
+Without herdr, the same handoff is one catchup command. Guides: [Continue a Claude Code session in Codex](https://catchup.pages.dev/handoff/claude-to-codex/) · [Keep working after a usage limit](https://catchup.pages.dev/usage-limit/) · [Find and reopen a past session](https://catchup.pages.dev/find-session/) · [Native resume vs. HANDOFF.md vs. cross-agent handoff](https://catchup.pages.dev/compare/)
 
 Five actions: read a session, fork it, hand it to a new agent, hand it to an agent already running in another pane, or ask that agent to review it.
 
 ## Install
 
-First the `catchup` binary — 1.0 or newer for the full `send`/`ask` transcript, since `--agent` and the failed tool calls it carries arrived there. Every action works on 0.9, minus those.
+First the `catchup` binary, 1.2 or newer. Grok Build and Amp panes need 1.2; Grok Build 2.0.7 sessions need 1.4.1. On 1.0 and 1.1 everything else works. On 0.9, `send` and `ask` deliver the human transcript, without the failed tool calls that `--agent` carries.
 
 ```bash
 brew install wilbeibi/tap/catchup
@@ -34,7 +38,7 @@ Then:
 herdr plugin install wilbeibi/herdr-catchup
 ```
 
-It is also listed in the [herdr plugin marketplace](https://herdr.dev/plugins/), which indexes public repos tagged `herdr-plugin`.
+Update it later with `herdr plugin update wilbeibi.catchup` (herdr 0.9.4 or newer). It is also listed in the [herdr plugin marketplace](https://herdr.dev/plugins/), which indexes public repos tagged `herdr-plugin`.
 
 ## Actions
 
@@ -46,7 +50,7 @@ Each action is available from the pane, workspace, tab, and selection menus.
 |---|---|
 | `wilbeibi.catchup.summary` | `catchup --since-compact` — that pane's session as clean Markdown. Leaves the running agent alone. |
 | `wilbeibi.catchup.fork` | `catchup fork` — resumes the session natively in the new pane, e.g. `claude --resume <id> --fork-session`. Full state. |
-| `wilbeibi.catchup.handoff` | Asks which agent (codex / claude / agy / cline / copilot / cursor / opencode / pi-agent), then `catchup fork --into <choice>` — a **new** agent, started with the transcript in hand. |
+| `wilbeibi.catchup.handoff` | Asks which agent (codex / claude / agy / cline / copilot / cursor / grok / opencode / pi-agent), then `catchup fork --into <choice>` — a **new** agent, started with the transcript in hand. |
 | `wilbeibi.catchup.send` | Lists the agents **already running** in this herdr session, renders the transcript to a file, and hands the one you pick its path. No new process; the agent in that pane picks the work up. |
 | `wilbeibi.catchup.ask` | Same delivery, review framing: the other agent is asked to attack the assumptions of your latest turn, name a cheaper alternative, and say where it breaks. When it finishes, this pane's agent is prompted to read the review and say what it would change. Two models arguing, one round. |
 
@@ -100,6 +104,7 @@ description = "ask a running agent to review this"
 |---|---|---|---|
 | Claude Code | ✓ | ✓ branch | ✓ |
 | Codex | ✓ | ✓ branch | ✓ |
+| Grok Build | ✓ | ✓ branch | ✓ |
 | OpenCode | ✓ | ✓ branch | ✓ |
 | Pi Agent | ✓ | ✓ branch | ✓ |
 | Antigravity (`agy`) | ✓ | ✓ resume | ✓ |
@@ -107,14 +112,37 @@ description = "ask a running agent to review this"
 | Copilot CLI | ✓ | ✓ resume | ✓ |
 | Cursor | ✓ | ✓ resume | ✓ |
 | Kimi | ✓ | ✓ resume | — |
-| DeepSeek (dsh) | ✓ | ✓ resume | — |
+| Amp | ✓ | — | — |
+| DeepSeek (dsh) | ✓ | — | — |
 | ZCode | ✓ | — | — |
 
-*Fork in place* uses each agent's own resume path. Claude Code, Codex, OpenCode, and Pi Agent can branch a session, leaving the original intact; Antigravity, Cline, Copilot, Cursor, DeepSeek, and Kimi have no fork, so their native resume continues the session where it stopped. ZCode is a desktop app with no CLI to resume from, so it can only be read. *Handoff target* is what `catchup fork --into` can launch: Kimi cannot start interactive with a seed prompt, ZCode has no CLI at all, and dsh takes its opening prompt from a per-install profile — those three can be read and (except ZCode) forked, but not handed to.
+*Fork in place* uses each agent's own resume path. Claude Code, Codex, Grok Build, OpenCode, and Pi Agent can branch a session, leaving the original intact; Antigravity, Cline, Copilot, Cursor, and Kimi have no fork, so their native resume continues the session where it stopped. Amp has no resume catchup can drive, DeepSeek's fork lives in the dsh web UI, and ZCode is a desktop app with no CLI. *Handoff target* is what `catchup fork --into` can launch: Amp, DeepSeek, Kimi, and ZCode cannot start interactive with a seed prompt. Every agent in the table can be the *source* of a handoff, so an Amp or ZCode session can still be handed to Codex.
 
-herdr does not recognize DeepSeek or ZCode as pane agents, so those two never get the `--id` pinning below; they fall back to the newest session in the pane's directory, which is right whenever nothing else is running there.
+herdr does not recognize DeepSeek or ZCode as pane agents, so those two never get the `--id` pinning below; they fall back to the newest session in the pane's directory, which is right whenever nothing else is running there. Grok Bot sessions belong to no project directory, so no pane reaches them.
 
 `send` and `ask` have a wider reach than the table: they deliver text to a pane, so the receiving agent can be any agent herdr recognizes, including ones catchup cannot read. Only the *source* pane has to be an agent on this list.
+
+## Common questions
+
+### My agent hit its usage limit inside herdr. How do I continue in another agent?
+
+From that pane, choose **Hand off to a new agent...** in the pane menu (or run `herdr plugin action invoke wilbeibi.catchup.handoff`) and pick the next agent. A split opens beside it with that agent running, seeded with the transcript. If the agent you want is already open in another pane, **Send session to a running agent...** delivers the transcript to it instead of starting a new one.
+
+### How do I resume a Claude Code session in Codex from a herdr pane?
+
+Choose **Hand off to a new agent...** in the Claude Code pane's menu, then `codex`. The plugin runs `catchup fork claude --id <that pane's session> --into codex`. Codex starts with the conversation and the failed tool calls, not Claude Code's internal state; for that, `fork` resumes the session in Claude Code itself.
+
+### Two agents are working in the same repo. Which session does it read?
+
+The one in the pane you have focused. herdr names that pane's agent and session id, and the plugin pins every catchup call with `--id`. catchup alone would take the newest session in the directory, which may belong to the other agent.
+
+### Can I read another agent's session instead of scraping its scrollback?
+
+Yes. **Catch up (session summary)** renders the agent's own session file as Markdown, from its last compaction on, in a popup. The agent keeps running. Scrollback is truncated and interleaved with tool output, and another agent can't resume from it.
+
+### Does the next agent learn what already failed?
+
+Yes, on catchup 1.0 or newer. `handoff`, `send`, and `ask` carry the tool calls that the source agent's own log marked as failed, so the next agent sees the dead ends. Successful tool output and reasoning traces are left out.
 
 ## How it works
 
@@ -138,6 +166,7 @@ Needs herdr 0.9.0 or newer, on Linux or macOS. 0.9.0 is where `agent prompt --wa
 - **A handoff is a transcript, not native state.** Cross-agent `fork --into` seeds the new agent with the conversation; only same-agent fork keeps the agent's own session state.
 - **Pane-scoped.** The session comes from the focused pane, and the project directory from that pane's cwd. A pane sitting somewhere with no agent and no sessions finds nothing, and a session started elsewhere isn't reachable from here.
 - **One round, not a debate.** `ask` delivers a review request, and one reply comes back to the source pane once its agent is ready for input. No further rounds and no debate loop — that is an orchestrator, and herdr is already the layer that owns panes and agent lifecycle.
+- **Cursor after the switch to Grok Build.** New Cursor CLI sessions are Grok Build sessions, which catchup 1.4.1 finds with `catchup cursor --id`. A Cursor pane with no session id from herdr falls back to the newest Cursor session from before the switch.
 - **No arguments yet.** herdr plugin actions take no parameters, so session search (`catchup -q`) isn't wired up, and a fixed handoff target has to come from `config.env` rather than the key you pressed.
 - **Linux and macOS only**, herdr 0.9.0+.
 
@@ -150,8 +179,9 @@ These solve nearby problems, and some of them pair well with this plugin rather 
 | `herdr agent read`, `tmux capture-pane` | The pane's visible scrollback, live | Scrollback is truncated, interleaved with tool output, and isn't something another agent can resume from. catchup reads the agent's own session file. |
 | A hand-written `HANDOFF.md` | Whatever you remembered to write down | Nothing to maintain. The transcript already exists on disk; catchup renders it on demand. |
 | `claude --resume`, `codex fork` | Native resume with full session state | Same agent only. `fork --into` is the part that crosses agents. |
-| [herdr-session-parker](https://github.com/iviaxpow3r/herdr-session-parker), [seshagy](https://github.com/lmilojevicc/seshagy) | Parking, discovering, and relaunching agent sessions and panes | Those manage where sessions live and how you get back to them. This one moves the conversation itself from one agent to another. |
-| The [catchup](https://github.com/wilbeibi/catchup) CLI on its own | Everything here, typed by hand, anywhere | The plugin supplies the one argument that's tedious in a multi-pane setup: which project the pane you're looking at is in. |
+| [herdr-mesh](https://github.com/runchr-works/herdr-mesh) | MCP tools that let agents read each other's panes, send messages, and hand off tasks on their own | Agent-driven, over pane output. This plugin runs when you press a key, and sends the agent's own session log, failed tool calls included. |
+| [herdr-session-parker](https://github.com/iviaxpow3r/herdr-session-parker), [herdr-agent-inbox](https://github.com/douglascorrea/herdr-agent-inbox), [seshagy](https://github.com/lmilojevicc/seshagy) | Parking, triaging, discovering, and relaunching agent sessions and panes | Those manage where sessions live and how you get back to them, in the same agent. This one moves the conversation itself from one agent to another. |
+| The [catchup](https://github.com/wilbeibi/catchup) CLI on its own | Everything here, typed by hand, anywhere | The plugin supplies the one argument that's tedious in a multi-pane setup: which session the pane you're looking at holds. |
 
 ## Local development
 
