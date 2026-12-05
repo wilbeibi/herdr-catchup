@@ -12,7 +12,7 @@ herdr plugin install wilbeibi/herdr-catchup
 
 An agent pane hits its limit. You press a key. A pane opens beside it running another agent that already knows the job.
 
-This plugin is [catchup](https://github.com/wilbeibi/catchup) wired into herdr. catchup reads the local session history for Claude Code, Codex, Amp, Antigravity, Cline, Copilot CLI, Cursor, DeepSeek (dsh), Grok Build, Grok Bot, Kimi, OpenCode, Pi Agent, and ZCode, and picks the work back up in the same agent or a different one. herdr knows which pane you are looking at, which agent is in it, and which session that agent holds — and that last one is something catchup cannot work out alone.
+This plugin is [catchup](https://github.com/wilbeibi/catchup) wired into herdr. catchup reads the local session history for Claude Code, Codex, Amp, Antigravity, Cline, Copilot CLI, Cursor, DeepSeek (dsh), Grok Build, Grok Bot, OpenCode, Pi Agent, and ZCode, and picks the work back up in the same agent or a different one. herdr knows which pane you are looking at, which agent is in it, and which session that agent holds — and that last one is something catchup cannot work out alone.
 
 Without herdr, the same handoff is one catchup command. Guides: [Continue a Claude Code session in Codex](https://catchup.pages.dev/handoff/claude-to-codex/) · [Keep working after a usage limit](https://catchup.pages.dev/usage-limit/) · [Find and reopen a past session](https://catchup.pages.dev/find-session/) · [Native resume vs. HANDOFF.md vs. cross-agent handoff](https://catchup.pages.dev/compare/)
 
@@ -111,12 +111,11 @@ description = "ask a running agent to review this"
 | Cline | ✓ | ✓ resume | ✓ |
 | Copilot CLI | ✓ | ✓ resume | ✓ |
 | Cursor | ✓ | ✓ resume | ✓ |
-| Kimi | ✓ | ✓ resume | — |
 | Amp | ✓ | — | — |
 | DeepSeek (dsh) | ✓ | — | — |
 | ZCode | ✓ | — | — |
 
-*Fork in place* uses each agent's own resume path. Claude Code, Codex, Grok Build, OpenCode, and Pi Agent can branch a session, leaving the original intact; Antigravity, Cline, Copilot, Cursor, and Kimi have no fork, so their native resume continues the session where it stopped. Amp has no resume catchup can drive, DeepSeek's fork lives in the dsh web UI, and ZCode is a desktop app with no CLI. *Handoff target* is what `catchup fork --into` can launch: Amp, DeepSeek, Kimi, and ZCode cannot start interactive with a seed prompt. Every agent in the table can be the *source* of a handoff, so an Amp or ZCode session can still be handed to Codex.
+*Fork in place* uses each agent's own resume path. Claude Code, Codex, Grok Build, OpenCode, and Pi Agent can branch a session, leaving the original intact; Antigravity, Cline, Copilot, and Cursor have no fork, so their native resume continues the session where it stopped. Amp has no resume catchup can drive, DeepSeek's fork lives in the dsh web UI, and ZCode is a desktop app with no CLI. *Handoff target* is what `catchup fork --into` can launch: Amp, DeepSeek, and ZCode cannot start interactive with a seed prompt. Every agent in the table can be the *source* of a handoff, so an Amp or ZCode session can still be handed to Codex.
 
 herdr does not recognize DeepSeek or ZCode as pane agents, so those two never get the `--id` pinning below; they fall back to the newest session in the pane's directory, which is right whenever nothing else is running there. Grok Bot sessions belong to no project directory, so no pane reaches them.
 

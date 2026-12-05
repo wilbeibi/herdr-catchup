@@ -27,8 +27,8 @@
 set -euo pipefail
 
 # Handoff targets: agents catchup can *seed* with `fork --into`. amp, deepseek,
-# grokbot, kimi, and zcode are omitted deliberately: catchup refuses `--into`
-# for all five, since none has a verified way to start interactive with a seed
+# grokbot, and zcode are omitted deliberately: catchup refuses `--into`
+# for all four, since none has a verified way to start interactive with a seed
 # prompt. Reading them, and handing them off to another agent, still works.
 # grok needs catchup 1.2+.
 AGENTS=(codex claude agy cline copilot cursor grok opencode pi-agent)
@@ -91,7 +91,7 @@ read_placement() {
 catchup_provider() {
   case "${1:-}" in
     pi) printf 'pi-agent' ;;
-    claude|codex|agy|amp|cline|copilot|cursor|grok|kimi|opencode) printf '%s' "$1" ;;
+    claude|codex|agy|amp|cline|copilot|cursor|grok|opencode) printf '%s' "$1" ;;
     *) printf '' ;;
   esac
 }
