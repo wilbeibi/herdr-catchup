@@ -148,6 +148,35 @@ class TestDeliveryFailure(RelayCase):
         self.assertEqual([a["reason"] for a in st2["needs_attention"]], ["awaiting_reply"],
                          "retry clears the failed delivery; the answer is now the open request")
 
+    def closed_thread_with_failed_notice(self):
+        _, asked = self.ask()
+        self.stub["fail"] = ["w1:pA"]
+        self.write_stub()
+        rc, out = self.relay("reply", asked["message"], "--file", str(self.answer), pane="w1:pB")
+        self.assertEqual((rc, out["notified"], out["thread_state"]), (3, "failed", "done"), out)
+        self.stub["fail"] = []
+        self.write_stub()
+        return out
+
+    def test_retry_delivers_a_failed_final_notice_without_reopening_the_thread(self):
+        answered = self.closed_thread_with_failed_notice()
+        rc, out = self.relay("retry", answered["message"])
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out["delivery"], "accepted")
+
+        notices = [p["text"] for p in self.prompts() if p["target"] == "w1:pA"]
+        self.assertEqual(len(notices), 1)
+        self.assertIn(answered["payload"], notices[0])
+        _, st = self.relay("status", answered["thread"])
+        self.assertEqual((st["state"], st["needs_attention"]), ("done", []))
+
+    def test_cancel_stops_retry_of_a_failed_final_notice(self):
+        answered = self.closed_thread_with_failed_notice()
+        self.relay("cancel", answered["thread"])
+        rc, out = self.relay("retry", answered["message"])
+        self.assertEqual((rc, out.get("error")), (1, "thread_cancelled"), out)
+        self.assertEqual([p for p in self.prompts() if p["target"] == "w1:pA"], [])
+
 
 class TestRounds(RelayCase):
     def test_debate_alternates_and_stops_at_max_rounds(self):

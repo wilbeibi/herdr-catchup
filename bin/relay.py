@@ -529,7 +529,10 @@ def cmd_retry(args):
         m = t.msg(args.message_id)
         if m is None:
             raise Refused("unknown_message", message=args.message_id, thread=tid)
-        if t.data["state"] != "open":
+        # The final answer closes the thread before its notice is known to have
+        # landed, so a failed notice stays retryable on a done thread.
+        undelivered_notice = t.data["state"] == "done" and not m.get("request_round")
+        if t.data["state"] != "open" and not undelivered_notice:
             raise Refused("thread_" + t.data["state"], thread=tid)
         if m["delivery"]["state"] != "failed":
             raise Refused("not_failed", message=m["id"], state=m["delivery"]["state"])
