@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """herdr-catchup relay: bounded agent-to-agent threads over herdr panes.
 
-run.sh's `send` and `ask` are one-way: they render this pane's session, hand
-another agent the file path, and stop. Nothing records that a message exists,
-so nothing can tell whether it was answered, re-deliver it when the peer was
-busy, or carry an answer back. This adds that half.
+run.sh's `send` and `ask` render this pane's session and hand another agent the
+file path; `ask` also points this pane at the reviewer's session once that agent
+goes idle. Nothing records that a message exists, so nothing can tell whether it
+was answered, re-deliver it when the peer was busy, or run another round. This
+adds that half.
 
 Why Python and not bash, when run.sh reads JSON with sed on purpose: that rule
 is about three field reads. A message store needs read-modify-write under a
@@ -50,8 +51,8 @@ TARGET_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 # everywhere except pi, and herdr detects agents catchup cannot read.
 PROVIDERS = {
     "pi": "pi-agent",
-    "claude": "claude", "codex": "codex", "agy": "agy", "cline": "cline",
-    "copilot": "copilot", "cursor": "cursor", "kimi": "kimi", "opencode": "opencode",
+    "claude": "claude", "codex": "codex", "agy": "agy", "amp": "amp", "cline": "cline",
+    "copilot": "copilot", "cursor": "cursor", "grok": "grok", "opencode": "opencode",
 }
 
 EXIT_OK = 0
